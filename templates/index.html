@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Điểm Danh Sinh Viên</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/script.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <h1 class="header-title"><i class="fas fa-user-graduate"></i>Hệ Thống Điểm Danh Sinh Viên</h1>
+        <p class="header-subtitle">Quản lý điểm danh bằng thẻ sinh viên</p>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="sections-grid">
+                <section class="section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-file-upload"></i> Tải lên danh sách</h2>
+                    </div>
+                    <form id="uploadExcelForm" class="upload-area">
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p id="file-name">Chọn file Excel</p>
+                            <input type="file" id="excelFile" name="excel_file" accept=".xls,.xlsx" style="display: none;">
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('excelFile').click()">
+                                <i class="fas fa-folder-open"></i> Chọn file
+                            </button>
+                            <button type="submit" class="btn btn-accent"><i class="fas fa-upload"></i> Tải lên</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-camera"></i> Quét thẻ sinh viên</h2>
+                    </div>
+                    <div class="scanner-container">
+                        <p class="scan-instruction" style=" font-weight: bold; font-size: 18px; color: #2c3e50; padding: 10px 15px; text-align: center;">Đưa thẻ sinh viên vào khung để quét</p> <!-- Di chuyển lên đây -->
+                        <div class="camera-view">
+                            <video id="video" autoplay playsinline></video>
+                            <div class="scan-overlay"> <!-- Giữ overlay nhưng bỏ frame -->
+                                <!-- Xóa scan-frame ở đây -->
+                            </div>
+                        </div>
+                        <div class="scanner-controls">
+                            <button id="start-camera" class="btn btn-primary"><i class="fas fa-play"></i> Bật camera</button>
+                            <button id="stop-camera" class="btn btn-danger"><i class="fas fa-stop"></i> Tắt</button>
+                        </div>
+                        <!-- Thêm phần upload ảnh -->
+                        <div class="upload-image-area">
+                            <p id="image-file-name" style=" font-weight: bold; font-size: 18px; color: #2c3e50; padding: 10px 15px; text-align: center;"> Chọn ảnh thẻ sinh viên </p>
+                            <input type="file" id="imageFile" accept=".jpg,.jpeg,.png" style="display: none;">
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('imageFile').click()">
+                                <i class="fas fa-folder-open"></i> Chọn ảnh
+                            </button>
+                            <button id="upload-image" class="btn btn-accent"><i class="fas fa-upload"></i> Upload và quét</button>
+                        </div>
+                        <div id="scan-result" class="scan-result" style="display: none;">
+                            <div class="result-content">
+                                <i class="fas fa-check-circle"></i>
+                                <span id="result-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="section full-width">
+                    <div class="section-header">
+                        <h2><i class="fas fa-list"></i> Danh sách điểm danh</h2>
+                        <div class="section-actions">
+                            <input type="text" id="search-input" class="search-input" placeholder="Tìm kiếm...">
+                            <select id="filter-status" class="filter-select">
+                                <option value="all">Tất cả</option>
+                                <option value="present">Có mặt</option>
+                                <option value="absent">Vắng mặt</option>
+                            </select>
+                            <a id="exportBtn" class="btn btn-primary"><i class="fas fa-file-export"></i> Xuất Excel</a>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="student-table">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã SV</th>
+                                    <th>Họ và tên</th>
+                                    <th>Giới tính</th>
+                                    <th>Ngày sinh</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thời gian</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody">
+                                <tr class="empty-state">
+                                    <td colspan="8">
+                                        <div class="empty-content">
+                                            <i class="fas fa-inbox"></i>
+                                            <p>Chưa có dữ liệu sinh viên</p>
+                                            <small>Vui lòng tải lên file Excel danh sách lớp</small>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="section full-width">
+                    <div class="section-header">
+                        <h2><i class="fas fa-chart-bar"></i> Thống kê điểm danh</h2>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-card stat-total">
+                            <i class="fas fa-users"></i>
+                            <p>Tổng số</p>
+                            <h3 id="totalCount">0</h3>
+                        </div>
+                        <div class="stat-card stat-present">
+                            <i class="fas fa-check-circle"></i>
+                            <p>Có mặt</p>
+                            <h3 id="presentCount">0</h3>
+                        </div>
+                        <div class="stat-card stat-absent">
+                            <i class="fas fa-times-circle"></i>
+                            <p>Vắng</p>
+                            <h3 id="absentCount">0</h3>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 Hệ Thống Điểm Danh Sinh Viên. Tất cả quyền được bảo lưu.</p>
+    </footer>
+
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+</body>
+</html>

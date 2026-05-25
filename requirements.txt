@@ -1,0 +1,11 @@
+#python=3.10
+flask
+pandas==2.3.3
+xlrd==2.0.2
+openpyxl
+opencv-python
+ultralytics
+torch
+torchvision
+pyzbar
+numpy
